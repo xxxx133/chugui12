@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDP恋爱出轨风险测评 - 双视角独立评估</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ec4899', // 主色调：玫瑰粉
+                        secondary: '#8b5cf6', // 辅助色：紫罗兰
+                        accent: '#f472b6', // 强调色：浅粉紫
+                        light: '#fef7fb', // 浅背景色
+                        dark: '#4b5563', // 深文字色
+                        low: '#10b981', // 低风险-青绿色
+                        medium: '#f59e0b', // 中风险-暖黄色
+                        high: '#ef4444', // 高风险-玫瑰红
+                        self: '#ec4899', // 自身维度-粉
+                        partner: '#8b5cf6', // 伴侣维度-紫
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 8px rgba(236, 72, 153, 0.15);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 20px 25px -5px rgba(236, 72, 153, 0.1), 0 8px 10px -6px rgba(236, 72, 153, 0.05);
+            }
+            .progress-bar {
+                height: 16px;
+                border-radius: 8px;
+                background-color: #f3f4f6;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                transition: width 0.5s ease-in-out;
+            }
+            .progress-fill.self {
+                background: linear-gradient(90deg, #ec4899, #f472b6);
+            }
+            .progress-fill.partner {
+                background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            }
+            .option-btn {
+                transition: all 0.2s ease;
+            }
+            .option-btn.selected {
+                border-color: var(--selected-color);
+                color: var(--selected-color);
+                background-color: rgba(var(--selected-rgb), 0.1);
+            }
+            .result-card {
+                border: 2px solid transparent;
+                transition: all 0.4s ease;
+            }
+            .result-card.low {
+                border-color: #10b981;
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+            }
+            .result-card.medium {
+                border-color: #f59e0b;
+                box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            }
+            .result-card.high {
+                border-color: #ef4444;
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+            }
+            .breath-animate {
+                animation: breath 3s infinite ease-in-out;
+            }
+            @keyframes breath {
+                0% { opacity: 0.8; transform: scale(1); }
+                50% { opacity: 1; transform: scale(1.02); }
+                100% { opacity: 0.8; transform: scale(1); }
+            }
+            .perspective-card.self {
+                background: linear-gradient(135deg, rgba(236, 72, 153, 0.05), rgba(236, 72, 153, 0.1));
+                border-left: 4px solid #ec4899;
+            }
+            .perspective-card.partner {
+                background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.1));
+                border-left: 4px solid #8b5cf6;
+            }
+            .step-indicator {
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+            .step-indicator.active {
+                background-color: #ec4899;
+                color: white;
+            }
+            .step-indicator.completed {
+                background-color: #10b981;
+                color: white;
+            }
+            .step-indicator.pending {
+                background-color: #f3f4f6;
+                color: #9ca3af;
+                border: 2px solid #e5e7eb;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-light to-white min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 介绍页面 -->
+        <section id="intro" class="py-10">
+            <div class="mb-10 text-center">
+                <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-primary text-shadow mb-4">
+                    <i class="fa fa-heart mr-3"></i>FDP恋爱出轨风险测评
+                </h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    FDP（Family Dynamics & Partnership）恋爱出轨风险测评采用双视角独立评估模式，
+                    先评估<strong>你自身的出轨风险</strong>，再从你的视角评估<strong>测试对象的出轨风险</strong>，
+                    从10个核心维度科学分析亲密关系中的潜在危机，帮助你客观认知关系状态并提供专业的维护建议。
+                    测试结果仅作参考，预计耗时8-10分钟，请根据真实感受作答。
+                </p>
+            </div>
+            
+            <!-- 测评步骤说明 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <h3 class="text-xl font-semibold mb-6 text-center text-primary">测评流程</h3>
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-2">
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator active mb-2">1</div>
+                        <p class="text-sm font-medium">评估自身出轨风险</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">完成15道个人视角题目</p>
+                    </div>
+                    <div class="hidden md:block w-20 h-1 bg-gray-200"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator pending mb-2">2</div>
+                        <p class="text-sm font-medium">评估对象出轨风险</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">完成15道对象视角题目</p>
+                    </div>
+                    <div class="hidden md:block w-20 h-1 bg-gray-200"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator pending mb-2">3</div>
+                        <p class="text-sm font-medium">查看对比结果</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">获取详细分析与建议</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 双视角说明 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div class="perspective-card self card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-self/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-user text-2xl text-self"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-self">测试自己：自身出轨风险</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        从个人主观视角出发，评估你在当前恋爱关系中出现情感或行为出轨的潜在风险，
+                        深入分析你的内心状态、情感需求和行为倾向。
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-light/70 p-2 rounded-lg">情感需求满足度</div>
+                        <div class="bg-light/70 p-2 rounded-lg">关系满意度</div>
+                        <div class="bg-light/70 p-2 rounded-lg">外界诱惑抵抗力</div>
+                        <div class="bg-light/70 p-2 rounded-lg">承诺与忠诚度</div>
+                        <div class="bg-light/70 p-2 rounded-lg col-span-2">冲突处理与情绪管理</div>
+                    </div>
+                </div>
+                
+                <div class="perspective-card partner card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-partner/20 flex items-center justify-center mr-4">
+                            <i class="fa fa-users text-2xl text-partner"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-partner">测试对象：出轨风险评估</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        从你的观察视角出发，评估测试对象在当前恋爱关系中出现出轨行为的可能性，
+                        分析其行为模式、情感投入和关系态度。
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-light/70 p-2 rounded-lg">情感投入度</div>
+                        <div class="bg-light/70 p-2 rounded-lg">社交行为边界</div>
+                        <div class="bg-light/70 p-2 rounded-lg">亲密互动频率</div>
+                        <div class="bg-light/70 p-2 rounded-lg">情绪状态稳定性</div>
+                        <div class="bg-light/70 p-2 rounded-lg col-span-2">未来规划参与度</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 风险等级预览 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-low/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-check-circle text-xl text-low"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-low">低风险</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        关系稳定，投入度高，出轨风险极低，只需常规维护即可保持健康状态。
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-medium/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-exclamation-triangle text-xl text-medium"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-medium">中风险</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        关系出现一定问题，存在潜在出轨风险，需要主动沟通和调整，及时修复关系裂痕。
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-high/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-warning text-xl text-high"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-high">高风险</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        关系危机明显，出轨风险高，需要深度沟通和专业指导，重建信任和亲密连接。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button id="start-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg breath-animate">
+                    开始第一步测评 <i class="fa fa-arrow-right ml-2"></i>
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-info-circle mr-1"></i> 本测评仅作参考，不替代专业情感咨询
+                </p>
+            </div>
+        </section>
+        
+        <!-- 测试页面（通用） -->
+        <section id="test" class="hidden py-8">
+            <!-- 测试类型标识 -->
+            <div class="flex items-center justify-center mb-6">
+                <div id="test-type-badge" class="px-6 py-2 rounded-full bg-self/10 text-self font-medium">
+                    <i class="fa fa-user mr-2"></i>第一步：评估自身出轨风险
+                </div>
+            </div>
+            
+            <!-- 进度条 -->
+            <div class="mb-9">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500 font-medium">测评进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-primary">1/15</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill self" style="width: 6.67%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 id="question-number" class="text-sm text-gray-500">第1题</h2>
+                    <span id="question-dimension" class="text-xs px-3 py-1 rounded-full bg-light text-primary font-medium">
+                        情感需求满足度
+                    </span>
+                </div>
+                <p id="question-text" class="text-xl font-medium mb-7">我在当前的恋爱关系中感到情感需求得不到满足</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" 
+                            style="--selected-color: #ec4899; --selected-rgb: 236,72,153;" data-score="5">
+                        <span class="font-medium">非常符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200"
+                            style="--selected-color: #ec4899; --selected-rgb: 236,72,153;" data-score="4">
+                        <span class="font-medium">比较符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200"
+                            style="--selected-color: #ec4899; --selected-rgb: 236,72,153;" data-score="3">
+                        <span class="font-medium">一般</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200"
+                            style="--selected-color: #ec4899; --selected-rgb: 236,72,153;" data-score="2">
+                        <span class="font-medium">不太符合</span>
+                    </button>
+                    <button class="option-btn bg-light hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200"
+                            style="--selected-color: #ec4899; --selected-rgb: 236,72,153;" data-score="1">
+                        <span class="font-medium">非常不符合</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        下一题 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submit-btn" class="hidden bg-primary/80 hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        完成当前测评 <i class="fa fa-check ml-2"></i>
+                    </button>
+                    <button id="to-partner-test-btn" class="hidden bg-partner hover:bg-partner/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        进入第二步测评 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果总览 -->
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-bold text-primary mb-2">你的FDP恋爱出轨风险测评结果</h2>
+                    
+                    <!-- 风险等级结果卡片 -->
+                    <div id="risk-card" class="result-card medium inline-block bg-gradient-to-r from-primary/10 to-secondary/10 px-10 py-6 rounded-2xl mt-4 mb-6 breath-animate">
+                        <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-4">
+                            <div class="text-center">
+                                <div class="text-sm text-self mb-1">你的出轨风险</div>
+                                <div id="self-score" class="text-5xl font-bold text-self">58</div>
+                                <div id="self-risk-type" class="text-lg font-medium text-medium">中风险</div>
+                            </div>
+                            <div class="w-px h-16 bg-gray-200 hidden md:block"></div>
+                            <div class="text-center">
+                                <div class="text-sm text-partner mb-1">测试对象出轨风险</div>
+                                <div id="partner-score" class="text-5xl font-bold text-partner">45</div>
+                                <div id="partner-risk-type" class="text-lg font-medium text-medium">中风险</div>
+                            </div>
+                        </div>
+                        <h3 id="overall-risk-type" class="text-2xl font-bold mb-1 text-medium">整体中风险</h3>
+                        <p id="risk-brief" class="text-gray-600">关系波动 · 潜在危机 · 需要主动调适</p>
+                    </div>
+                    
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        基于你的双视角测评结果，<span class="font-semibold text-self">你的出轨风险指数为58分（中风险）</span>，
+                        <span class="font-semibold text-partner">测试对象的出轨风险指数为45分（中风险）</span>，
+                        整体属于<span id="overall-highlight" class="font-semibold text-medium">中风险水平</span>。以下是详细的维度分析和专业建议。
+                    </p>
+                </div>
+                
+                <!-- 双视角对比图表 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-bar-chart text-primary mr-2"></i> 双视角风险维度对比分析
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="h-72">
+                            <h4 class="text-sm font-medium text-self mb-2 text-center">你的风险维度得分</h4>
+                            <canvas id="self-risk-chart"></canvas>
+                        </div>
+                        <div class="h-72">
+                            <h4 class="text-sm font-medium text-partner mb-2 text-center">测试对象风险维度得分</h4>
+                            <canvas id="partner-risk-chart"></canvas>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-500 text-center">
+                        得分范围1-5分，分数越高代表该维度风险程度越强
+                    </p>
+                </div>
+                
+                <!-- 维度详细分析 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-pie-chart text-primary mr-2"></i> 各维度风险详情
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 自身维度分析 -->
+                        <div>
+                            <h4 class="text-lg font-medium text-self mb-3 flex items-center">
+                                <i class="fa fa-user-circle mr-2"></i> 你的风险维度分析
+                            </h4>
+                            <div id="self-dimension-analysis" class="grid grid-cols-1 gap-3">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 对象维度分析 -->
+                        <div>
+                            <h4 class="text-lg font-medium text-partner mb-3 flex items-center">
+                                <i class="fa fa-user-o mr-2"></i> 测试对象风险维度分析
+                            </h4>
+                            <div id="partner-dimension-analysis" class="grid grid-cols-1 gap-3">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 风险深度解析 -->
+                <div class="mb-10 bg-light/50 p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-heart text-primary mr-2"></i> 关系风险深度解析
+                    </h3>
+                    <div id="risk-detail" class="text-gray-700 leading-relaxed space-y-4">
+                        <div id="self-risk-detail">
+                            <h4 class="font-medium text-self mb-2">你的风险状态解析</h4>
+                            <p><!-- 动态生成 --></p>
+                        </div>
+                        <div id="partner-risk-detail">
+                            <h4 class="font-medium text-partner mb-2">测试对象风险状态解析</h4>
+                            <p><!-- 动态生成 --></p>
+                        </div>
+                        <div id="relationship-risk-summary">
+                            <h4 class="font-medium text-primary mb-2">关系整体风险总结</h4>
+                            <p><!-- 动态生成 --></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 双视角改进建议 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="perspective-card self bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-self flex items-center">
+                            <i class="fa fa-user mr-2"></i> 你的自我调适建议
+                        </h4>
+                        <ul id="self-improvement-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-2">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                    
+                    <div class="perspective-card partner bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-partner flex items-center">
+                            <i class="fa fa-users mr-2"></i> 关系互动改善建议
+                        </h4>
+                        <ul id="relationship-improvement-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-2">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 健康关系建设指南 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-book text-primary mr-2"></i> 健康亲密关系维护指南
+                    </h3>
+                    <div id="relationship-guide" class="bg-light/70 p-5 rounded-lg text-gray-700 leading-relaxed">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    <i class="fa fa-refresh mr-2"></i> 重新进行双视角测评
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-heart mr-1"></i> 真诚沟通与共同成长，是维系亲密关系的核心
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 双视角维度定义
+        const dimensions = {
+            // 自身出轨风险维度 (self)
+            self: {
+                need_satisfaction: {
+                    name: "情感需求满足度",
+                    description: "你在当前关系中情感需求未被满足的程度，是出轨的核心驱动力"
+                },
+                relationship_satisfaction: {
+                    name: "关系满意度",
+                    description: "你对现有恋爱关系的整体满意程度，直接影响忠诚度"
+                },
+                temptation_resistance: {
+                    name: "外界诱惑抵抗力",
+                    description: "你抵御外界异性/同性吸引的能力，反映忠诚度稳定性"
+                },
+                commitment_level: {
+                    name: "承诺与忠诚度",
+                    description: "你对当前关系的承诺程度和责任感，是忠诚度的核心指标"
+                },
+                conflict_management: {
+                    name: "冲突处理与情绪管理",
+                    description: "你处理关系冲突的方式，逃避型处理易导致出轨倾向"
+                }
+            },
+            // 测试对象出轨风险维度 (partner)
+            partner: {
+                emotional_involvement: {
+                    name: "情感投入度",
+                    description: "测试对象对关系的情感投入程度，投入不足易产生出轨风险"
+                },
+                social_boundaries: {
+                    name: "社交行为边界",
+                    description: "测试对象与异性/同性交往的边界清晰度，边界模糊增加出轨可能"
+                },
+                intimacy_frequency: {
+                    name: "亲密互动频率",
+                    description: "测试对象主动进行身体和情感亲密接触的频率，反映关系投入度"
+                },
+                emotional_stability: {
+                    name: "情绪状态稳定性",
+                    description: "测试对象近期情绪状态的稳定性，异常波动可能暗示内心冲突"
+                },
+                future_planning: {
+                    name: "未来规划参与度",
+                    description: "测试对象参与共同未来规划的意愿，反映长期关系承诺度"
+                }
+            }
+        };
+
+        // 风险程度类型定义
+        const riskTypes = {
+            low: {
+                name: "低风险",
+                color: "text-low",
+                cardClass: "low",
+                range: [0, 30],
+                brief: "关系稳定 · 高投入度 · 常规维护即可",
+                selfDetail: `你自身处于低出轨风险状态，对当前恋爱关系满意度高，情感需求得到较好满足，
+                对外界诱惑有较强的抵抗力，对伴侣有稳定的承诺感和忠诚度。遇到关系冲突时，你能够
+                积极面对并有效处理，而非选择逃避或向外寻求情感慰藉。这种健康的心理状态是维系
+                稳定亲密关系的重要基础。`,
+                partnerDetail: `从你的视角观察，测试对象处于低出轨风险状态，对关系保持较高的情感投入，
+                社交行为有清晰的边界感，主动维持身体和情感的亲密互动，情绪状态稳定，愿意与你共同
+                规划未来。这些表现都说明测试对象对关系有较强的承诺感和忠诚度。`,
+                relationshipSummary: `你们的关系整体处于健康稳定的低风险状态，双方都对关系投入度高，
+                情感连接紧密，对外界诱惑有较强的抵抗力。这种状态源于双方的相互理解、有效沟通和
+                共同成长，是亲密关系最理想的状态。`,
+                selfSuggestions: [
+                    "继续保持真诚的情感表达和沟通习惯",
+                    "定期与伴侣深度交流，及时了解彼此需求变化",
+                    "保持适度的个人空间，同时维护亲密连接",
+                    "共同创造新鲜感，维持关系的活力和吸引力",
+                    "持续关注伴侣的情感需求，保持关系平衡"
+                ],
+                relationshipSuggestions: [
+                    "建立定期的「关系复盘」机制，每月一次深度沟通",
+                    "共同培养新的兴趣爱好，增加高质量相处时间",
+                    "尊重彼此的独立性，在亲密中保持自我",
+                    "及时表达欣赏和感激，强化积极互动模式",
+                    "保持健康的冲突解决方式，视分歧为成长机会"
+                ],
+                guide: `低风险的健康关系状态值得珍惜和维护。建议：1) 建立「情感账户」概念，日常多做
+                积极互动的「存款」行为，如赞美、关心、陪伴等；2) 保持开放的沟通渠道，不仅分享快乐，
+                也坦诚表达不满和需求；3) 尊重彼此的成长和变化，共同设定短期和长期的关系目标；
+                4) 保持适度的仪式感，定期创造二人专属时光；5) 建立健康的边界意识，既尊重对方的
+                社交自由，也明确关系的底线。记住，健康的亲密关系不是一成不变的，而是需要双方
+                持续投入和共同成长的动态平衡过程。`
+            },
+            medium: {
+                name: "中风险",
+                color: "text-medium",
+                cardClass: "medium",
+                range: [31, 60],
+                brief: "关系波动 · 潜在危机 · 需要主动调适",
+                selfDetail: `你自身处于中度出轨风险状态，在当前关系中感受到一定的情感需求未被满足，
+                对关系的满意度有所下降，对外界诱惑的抵抗力减弱，承诺感出现轻微动摇。遇到关系冲突时，
+                你可能倾向于逃避而非积极解决，这种状态若不及时调整，可能逐步发展为更高的出轨风险。
+                值得注意的是，中度风险是关系调整的关键窗口期，通过主动改变，完全有机会恢复健康状态。`,
+                partnerDetail: `从你的视角观察，测试对象表现出中度出轨风险特征，包括情感投入度下降、
+                社交边界变得模糊、主动的亲密互动减少、情绪状态出现异常波动，以及对共同未来规划的
+                参与度降低。这些行为模式可能反映其内心的矛盾和对关系的不确定感，需要及时沟通了解
+                背后的真实原因。`,
+                relationshipSummary: `你们的关系整体处于中度风险状态，双方都表现出一定的关系倦怠和
+                投入度下降。这种状态通常源于沟通不畅、情感需求未被满足、亲密互动质量下降等问题，
+                虽然尚未发展为严重危机，但已发出明确的警示信号。中度风险是关系调整的黄金时期，
+                及时的干预和改变能够有效避免关系进一步恶化。`,
+                selfSuggestions: [
+                    "正视自身的情感需求，清晰表达而非压抑或向外寻求",
+                    "反思关系中不满的核心原因，区分是自身还是关系问题",
+                    "提升自身的情绪管理能力，避免情绪化决策",
+                    "建立明确的个人边界，主动远离可能引发暧昧的情境",
+                    "重新审视对关系的承诺，明确自己真正想要的关系状态"
+                ],
+                relationshipSuggestions: [
+                    "选择合适时机进行非指责性的深度沟通，表达感受而非评判",
+                    "共同探索关系中存在的问题，而非单方面归咎",
+                    "制定具体的关系改善计划，设定可执行的小目标",
+                    "重建亲密连接，从日常的小互动开始恢复情感温度",
+                    "建立清晰的关系边界和共同的行为准则"
+                ],
+                guide: `中度风险状态是关系调整的关键时期。建议：1) 采用「非暴力沟通」模式，即观察-感受-
+                需要-请求的沟通框架，减少防御和指责；2) 共同完成「关系满意度问卷」，客观评估关系现状；
+                3) 建立「每周约会」机制，创造无干扰的高质量相处时间；4) 学习基础的情感需求表达技巧，
+                清晰传达自己的需要，也认真倾听对方的需求；5) 必要时寻求专业的情感咨询，获得中立的指导。
+                记住，中度风险不是关系的终点，而是重新认识彼此、深化理解的机会，主动面对问题并采取
+                建设性行动，关系有很大机会恢复到健康稳定的状态。`
+            },
+            high: {
+                name: "高风险",
+                color: "text-high",
+                cardClass: "high",
+                range: [61, 100],
+                brief: "关系危机 · 高出轨概率 · 需要专业干预",
+                selfDetail: `你自身处于高度出轨风险状态，在当前关系中严重的情感需求未被满足，对关系的
+                满意度极低，对外界诱惑几乎没有抵抗力，甚至可能已经出现主动寻求暧昧关系的行为。
+                你对关系的承诺感严重缺失，遇到冲突时习惯性逃避或攻击，这种状态单纯依靠自我调整
+                难以改变，需要深入的自我反思和专业的心理指导。`,
+                partnerDetail: `从你的视角观察，测试对象表现出高度出轨风险特征，包括明显的情感疏离、
+                社交边界完全模糊、几乎停止主动的亲密互动、情绪状态极不稳定且拒绝沟通，以及完全
+                回避共同未来规划。这些行为模式强烈暗示测试对象可能已经出现实质性的出轨行为，
+                或正处于出轨的边缘，需要严肃对待和专业干预。`,
+                relationshipSummary: `你们的关系已处于高度危机状态，双方都表现出明显的出轨风险特征，
+                关系的信任基础和情感连接已严重受损。这种状态通常是长期沟通不畅、需求未被满足、
+                冲突处理不当等问题累积的结果，单纯的自我调整难以解决核心问题，必须借助专业力量
+                进行深度干预，否则关系极有可能走向破裂或出现实质性的出轨行为。`,
+                selfSuggestions: [
+                    "立即寻求专业的情感咨询或心理咨询，探索内心真实需求",
+                    "暂停可能导致出轨的危险行为，给自己冷静和反思的空间",
+                    "诚实地面对自己的感受，区分是关系问题还是个人成长问题",
+                    "明确自己对关系的真实期望，做出负责任的决策",
+                    "学习健康的情感表达方式，而非通过出轨满足需求"
+                ],
+                relationshipSuggestions: [
+                    "在专业咨询师指导下进行深度沟通，直面核心问题",
+                    "建立透明的沟通机制，重建关系的信任基础",
+                    "设定明确的底线和边界，明确双方的期望和承诺",
+                    "考虑暂时分开冷静，在专业指导下评估关系的未来",
+                    "共同接受伴侣咨询，系统学习健康的关系互动模式"
+                ],
+                guide: `高度风险状态需要严肃对待和专业干预。建议：1) 立即寻求专业的伴侣咨询师或婚姻
+                家庭治疗师的帮助，专业指导是高风险关系修复的关键；2) 双方都需要做出明确的改变承诺，
+                并制定具体的行为改变计划；3) 建立「透明期」机制，在一段时间内保持完全的沟通透明，
+                逐步重建信任；4) 深入探索关系问题的根源，包括成长经历、依恋模式、沟通方式等深层因素；
+                5) 做好两种准备：既努力修复关系，也客观评估关系是否还有修复的价值。记住，高风险
+                不代表关系必然结束，许多危机中的关系通过专业帮助和双方的真诚努力，能够重建健康的
+                互动模式，甚至比以前更加稳固。关键是双方是否都有意愿面对问题并做出实质性改变。`
+            }
+        };
+
+        // 测试题目库
+        const questionBank = {
+            // 自身测评题目 (15题)
+            self: [
+                // 情感需求满足度
+                { text: "我在当前的恋爱关系中感到情感需求得不到满足", dimension: "need_satisfaction" },
+                { text: "我经常感到伴侣不理解我的内心感受和真实需求", dimension: "need_satisfaction" },
+                { text: "我渴望得到更多的关注和认可，但伴侣未能给予", dimension: "need_satisfaction" },
+                
+                // 关系满意度
+                { text: "我对当前的恋爱关系整体满意度较低", dimension: "relationship_satisfaction" },
+                { text: "我经常后悔选择当前的伴侣", dimension: "relationship_satisfaction" },
+                { text: "我觉得这段关系限制了我的个人成长和快乐", dimension: "relationship_satisfaction" },
+                
+                // 外界诱惑抵抗力
+                { text: "当有其他异性/同性对我示好时，我很难拒绝", dimension: "temptation_resistance" },
+                { text: "我会主动关注或联系可能发展暧昧关系的人", dimension: "temptation_resistance" },
+                { text: "我认为在恋爱中保持暧昧关系是可以接受的", dimension: "temptation_resistance" },
+                
+                // 承诺与忠诚度
+                { text: "我对当前的恋爱关系缺乏长期的承诺感", dimension: "commitment_level" },
+                { text: "我经常思考是否要结束当前的关系", dimension: "commitment_level" },
+                { text: "我对伴侣的忠诚度正在逐渐下降", dimension: "commitment_level" },
+                
+                // 冲突处理与情绪管理
+                { text: "遇到矛盾时，我倾向于逃避而非沟通解决", dimension: "conflict_management" },
+                { text: "我会用冷战或疏远的方式惩罚伴侣", dimension: "conflict_management" },
+                { text: "情绪低落时，我会向伴侣以外的人寻求情感慰藉", dimension: "conflict_management" }
+            ],
+            
+            // 对象测评题目 (15题)
+            partner: [
+                // 情感投入度
+                { text: "测试对象对我们的关系情感投入明显减少", dimension: "emotional_involvement" },
+                { text: "测试对象不再主动分享他/她的感受和想法", dimension: "emotional_involvement" },
+                { text: "测试对象对我的情绪和需求关注度大幅下降", dimension: "emotional_involvement" },
+                
+                // 社交行为边界
+                { text: "测试对象与某些异性/同性的交往边界过于模糊", dimension: "social_boundaries" },
+                { text: "测试对象会隐瞒部分社交活动，不让我知道", dimension: "social_boundaries" },
+                { text: "测试对象在社交平台上与他人互动过于亲密", dimension: "social_boundaries" },
+                
+                // 亲密互动频率
+                { text: "测试对象主动的身体接触和亲密行为明显减少", dimension: "intimacy_frequency" },
+                { text: "测试对象不再像以前那样表达爱意和欣赏", dimension: "intimacy_frequency" },
+                { text: "测试对象找各种借口避免与我单独相处", dimension: "intimacy_frequency" },
+                
+                // 情绪状态稳定性
+                { text: "测试对象近期情绪波动很大，且不愿解释原因", dimension: "emotional_stability" },
+                { text: "测试对象经常显得心事重重，但拒绝沟通", dimension: "emotional_stability" },
+                { text: "测试对象对我容易不耐烦或发脾气，事后又后悔", dimension: "emotional_stability" },
+                
+                // 未来规划参与度
+                { text: "测试对象回避讨论我们的未来和长期关系", dimension: "future_planning" },
+                { text: "我感觉测试对象不再把我纳入他/她的人生规划", dimension: "future_planning" },
+                { text: "测试对象对我们的重要纪念日和承诺不再重视", dimension: "future_planning" }
+            ]
+        };
+
+        // 选项文本 (对应1-5分)
+        const optionTexts = [
+            { score: 5, text: "非常符合" },
+            { score: 4, text: "比较符合" },
+            { score: 3, text: "一般" },
+            { score: 2, text: "不太符合" },
+            { score: 1, text: "非常不符合" }
+        ];
+
+        // 全局变量
+        let currentTestType = "self"; // 当前测评类型: self(自身) / partner(对象)
+        let currentQuestion = 0;
+        let selfAnswers = Array(15).fill(null);
+        let partnerAnswers = Array(15).fill(null);
+        
+        // 测评结果存储
+        let assessmentResults = {
+            self: {
+                dimensionScores: {},
+                dimensionAverages: {},
+                totalScore: 0,
+                riskType: "medium"
+            },
+            partner: {
+                dimensionScores: {},
+                dimensionAverages: {},
+                totalScore: 0,
+                riskType: "medium"
+            },
+            overallRiskType: "medium"
+        };
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const toPartnerTestBtn = document.getElementById('to-partner-test-btn');
+        
+        // 测试页面元素
+        const testTypeBadge = document.getElementById('test-type-badge');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionDimension = document.getElementById('question-dimension');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        
+        // 结果页面元素
+        const selfScoreEl = document.getElementById('self-score');
+        const selfRiskTypeEl = document.getElementById('self-risk-type');
+        const partnerScoreEl = document.getElementById('partner-score');
+        const partnerRiskTypeEl = document.getElementById('partner-risk-type');
+        const overallRiskTypeEl = document.getElementById('overall-risk-type');
+        const riskBriefEl = document.getElementById('risk-brief');
+        const riskCardEl = document.getElementById('risk-card');
+        const overallHighlightEl = document.getElementById('overall-highlight');
+        
+        // 维度分析元素
+        const selfDimensionAnalysisEl = document.getElementById('self-dimension-analysis');
+        const partnerDimensionAnalysisEl = document.getElementById('partner-dimension-analysis');
+        
+        // 风险解析元素
+        const selfRiskDetailEl = document.getElementById('self-risk-detail').querySelector('p');
+        const partnerRiskDetailEl = document.getElementById('partner-risk-detail').querySelector('p');
+        const relationshipRiskSummaryEl = document.getElementById('relationship-risk-summary').querySelector('p');
+        
+        // 建议元素
+        const selfImprovementSuggestionsEl = document.getElementById('self-improvement-suggestions');
+        const relationshipImprovementSuggestionsEl = document.getElementById('relationship-improvement-suggestions');
+        const relationshipGuideEl = document.getElementById('relationship-guide');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            // 绑定事件
+            startBtn.addEventListener('click', startSelfTest);
+            restartBtn.addEventListener('click', restartAllTests);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', submitCurrentTest);
+            toPartnerTestBtn.addEventListener('click', startPartnerTest);
+        }
+
+        // 开始自身测评
+        function startSelfTest() {
+            currentTestType = "self";
+            currentQuestion = 0;
+            
+            // 更新UI
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            
+            // 设置测评类型标识
+            testTypeBadge.className = "px-6 py-2 rounded-full bg-self/10 text-self font-medium";
+            testTypeBadge.innerHTML = '<i class="fa fa-user mr-2"></i>第一步：评估自身出轨风险';
+            
+            // 重置进度条样式
+            progressFill.className = "progress-fill self";
+            
+            // 显示第一题
+            showQuestion();
+        }
+
+        // 开始对象测评
+        function startPartnerTest() {
+            currentTestType = "partner";
+            currentQuestion = 0;
+            
+            // 更新UI
+            testTypeBadge.className = "px-6 py-2 rounded-full bg-partner/10 text-partner font-medium";
+            testTypeBadge.innerHTML = '<i class="fa fa-users mr-2"></i>第二步：评估测试对象出轨风险';
+            
+            // 更新进度条样式
+            progressFill.className = "progress-fill partner";
+            
+            // 更新选项样式
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.style.setProperty('--selected-color', '#8b5cf6');
+                btn.style.setProperty('--selected-rgb', '139,92,246');
+            });
+            
+            // 显示第一题
+            showQuestion();
+        }
+
+        // 重新开始所有测评
+        function restartAllTests() {
+            // 重置变量
+            currentTestType = "self";
+            currentQuestion = 0;
+            selfAnswers = Array(15).fill(null);
+            partnerAnswers = Array(15).fill(null);
+            
+            // 重置结果
+            assessmentResults = {
+                self: {
+                    dimensionScores: {},
+                    dimensionAverages: {},
+                    totalScore: 0,
+                    riskType: "medium"
+                },
+                partner: {
+                    dimensionScores: {},
+                    dimensionAverages: {},
+                    totalScore: 0,
+                    riskType: "medium"
+                },
+                overallRiskType: "medium"
+            };
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+        }
+
+        // 显示当前题目
+        function showQuestion() {
+            const questions = currentTestType === "self" ? questionBank.self : questionBank.partner;
+            const currentDimensionGroup = dimensions[currentTestType];
+            const question = questions[currentQuestion];
+            const dimensionInfo = currentDimensionGroup[question.dimension];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${currentQuestion + 1}题`;
+            questionDimension.textContent = dimensionInfo.name;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            const currentAnswers = currentTestType === "self" ? selfAnswers : partnerAnswers;
+            
+            optionTexts.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                const isSelected = currentAnswers[currentQuestion] === optIndex;
+                const selectedColor = currentTestType === "self" ? "#ec4899" : "#8b5cf6";
+                const selectedRgb = currentTestType === "self" ? "236,72,153" : "139,92,246";
+                
+                btn.className = `option-btn ${isSelected ? 'selected' : 'bg-light hover:bg-primary/5'} text-left p-4 rounded-lg border border-gray-200`;
+                btn.style.setProperty('--selected-color', selectedColor);
+                btn.style.setProperty('--selected-rgb', selectedRgb);
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.dataset.score = option.score;
+                
+                btn.addEventListener('click', () => {
+                    // 移除所有选中状态
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.classList.add('bg-light', 'hover:bg-primary/5');
+                    });
+                    
+                    // 设置当前选中
+                    btn.classList.add('selected');
+                    btn.classList.remove('bg-light', 'hover:bg-primary/5');
+                    
+                    // 记录答案
+                    if (currentTestType === "self") {
+                        selfAnswers[currentQuestion] = optIndex;
+                    } else {
+                        partnerAnswers[currentQuestion] = optIndex;
+                    }
+                });
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮
+            prevBtn.classList.toggle('hidden', currentQuestion === 0);
+            
+            // 最后一题显示提交按钮
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                toPartnerTestBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                toPartnerTestBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${currentQuestion + 1}/${questions.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            const questions = currentTestType === "self" ? questionBank.self : questionBank.partner;
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        // 提交当前测评
+        function submitCurrentTest() {
+            const currentAnswers = currentTestType === "self" ? selfAnswers : partnerAnswers;
+            
+            // 检查是否所有题目都已作答
+            if (currentAnswers.some(answer => answer === null)) {
+                alert('请回答所有问题后再提交测评！');
+                const unansweredIndex = currentAnswers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion();
+                return;
+            }
+            
+            // 计算当前测评结果
+            calculateTestResults(currentTestType);
+            
+            // 根据当前测评类型决定下一步
+            if (currentTestType === "self") {
+                // 自身测评完成，显示进入对象测评按钮
+                submitBtn.classList.add('hidden');
+                toPartnerTestBtn.classList.remove('hidden');
+            } else {
+                // 对象测评完成，计算整体结果并显示
+                calculateOverallResults();
+                showFinalResults();
+            }
+        }
+
+        // 计算单个测评结果
+        function calculateTestResults(testType) {
+            const questions = questionBank[testType];
+            const answers = testType === "self" ? selfAnswers : partnerAnswers;
+            const dimensionGroup = dimensions[testType];
+            
+            // 初始化维度得分
+            const dimensionScores = {};
+            const dimensionCounts = {};
+            
+            Object.keys(dimensionGroup).forEach(dimension => {
+                dimensionScores[dimension] = 0;
+                dimensionCounts[dimension] = 0;
+            });
+            
+            // 计算各维度得分
+            let rawTotal = 0;
+            
+            answers.forEach((answerIndex, questionIndex) => {
+                const score = optionTexts[answerIndex].score;
+                const dimension = questions[questionIndex].dimension;
+                
+                dimensionScores[dimension] += score;
+                dimensionCounts[dimension]++;
+                rawTotal += score;
+            });
+            
+            // 计算各维度平均分 (1-5分)
+            const dimensionAverages = {};
+            Object.keys(dimensionScores).forEach(dimension => {
+                dimensionAverages[dimension] = (dimensionScores[dimension] / dimensionCounts[dimension]).toFixed(1);
+            });
+            
+            // 计算总分 (转换为0-100分)
+            const totalScore = Math.round((rawTotal / (questions.length * 5)) * 100);
+            
+            // 匹配风险类型
+            const riskType = matchRiskType(totalScore);
+            
+            // 保存结果
+            assessmentResults[testType] = {
+                dimensionScores,
+                dimensionAverages,
+                totalScore,
+                riskType
+            };
+        }
+
+        // 匹配风险类型
+        function matchRiskType(score) {
+            for (const [typeKey, typeData] of Object.entries(riskTypes)) {
+                if (score >= typeData.range[0] && score <= typeData.range[1]) {
+                    return typeKey;
+                }
+            }
+            return "medium"; // 默认中风险
+        }
+
+        // 计算整体结果
+        function calculateOverallResults() {
+            // 确定整体风险类型 (取最高风险)
+            const riskPriority = { low: 0, medium: 1, high: 2 };
+            const selfRiskLevel = riskPriority[assessmentResults.self.riskType];
+            const partnerRiskLevel = riskPriority[assessmentResults.partner.riskType];
+            
+            assessmentResults.overallRiskType = selfRiskLevel >= partnerRiskLevel 
+                ? assessmentResults.self.riskType 
+                : assessmentResults.partner.riskType;
+        }
+
+        // 显示最终结果
+        function showFinalResults() {
+            const selfResults = assessmentResults.self;
+            const partnerResults = assessmentResults.partner;
+            const overallRiskType = assessmentResults.overallRiskType;
+            const overallRiskData = riskTypes[overallRiskType];
+            const selfRiskData = riskTypes[selfResults.riskType];
+            const partnerRiskData = riskTypes[partnerResults.riskType];
+            
+            // 更新基本信息
+            selfScoreEl.textContent = selfResults.totalScore;
+            selfRiskTypeEl.textContent = selfRiskData.name;
+            selfRiskTypeEl.className = `text-lg font-medium ${selfRiskData.color}`;
+            
+            partnerScoreEl.textContent = partnerResults.totalScore;
+            partnerRiskTypeEl.textContent = partnerRiskData.name;
+            partnerRiskTypeEl.className = `text-lg font-medium ${partnerRiskData.color}`;
+            
+            overallRiskTypeEl.textContent = `整体${overallRiskData.name}`;
+            overallRiskTypeEl.className = `text-2xl font-bold mb-1 ${overallRiskData.color}`;
+            riskBriefEl.textContent = overallRiskData.brief;
+            riskCardEl.className = `result-card ${overallRiskData.cardClass} inline-block bg-gradient-to-r from-primary/10 to-secondary/10 px-10 py-6 rounded-xl mt-4 mb-6 breath-animate`;
+            overallHighlightEl.textContent = `${overallRiskData.name}水平`;
+            overallHighlightEl.className = `font-semibold ${overallRiskData.color}`;
+            
+            // 更新维度分析
+            updateDimensionAnalysis();
+            
+            // 更新风险解析
+            selfRiskDetailEl.innerHTML = selfRiskData.selfDetail.replace(/\n/g, '<br>');
+            partnerRiskDetailEl.innerHTML = partnerRiskData.partnerDetail.replace(/\n/g, '<br>');
+            relationshipRiskSummaryEl.innerHTML = partnerRiskData.relationshipSummary.replace(/\n/g, '<br>');
+            
+            // 更新建议
+            selfImprovementSuggestionsEl.innerHTML = selfRiskData.selfSuggestions
+                .map(item => `<li>${item}</li>`)
+                .join('');
+            
+            relationshipImprovementSuggestionsEl.innerHTML = selfRiskData.relationshipSuggestions
+                .map(item => `<li>${item}</li>`)
+                .join('');
+            
+            // 更新关系指南
+            relationshipGuideEl.innerHTML = `<p class="leading-relaxed">${overallRiskData.guide}</p>`;
+            
+            // 绘制图表
+            drawCharts();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 更新维度分析
+        function updateDimensionAnalysis() {
+            // 自身维度分析
+            const selfDimensions = dimensions.self;
+            const selfResults = assessmentResults.self;
+            
+            selfDimensionAnalysisEl.innerHTML = Object.entries(selfDimensions).map(([dimensionKey, dimensionData]) => {
+                const score = parseFloat(selfResults.dimensionAverages[dimensionKey]);
+                const percentage = ((score - 1) / 4) * 100;
+                const levelText = score <= 2 ? "低" : (score <= 3 ? "中" : (score <= 4 ? "较高" : "极高"));
+                const levelColor = score <= 2 ? "text-low" : (score <= 3 ? "text-medium" : (score <= 4 ? "text-high/80" : "text-high"));
+                
+                return `
+                    <div class="bg-white p-3 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-medium text-self">${dimensionData.name}</h5>
+                            <span class="text-xs font-medium ${levelColor}">${score}分 (${levelText})</span>
+                        </div>
+                        <div class="progress-bar mb-2">
+                            <div class="progress-fill self" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-600">${dimensionData.description}</p>
+                    </div>
+                `;
+            }).join('');
+            
+            // 对象维度分析
+            const partnerDimensions = dimensions.partner;
+            const partnerResults = assessmentResults.partner;
+            
+            partnerDimensionAnalysisEl.innerHTML = Object.entries(partnerDimensions).map(([dimensionKey, dimensionData]) => {
+                const score = parseFloat(partnerResults.dimensionAverages[dimensionKey]);
+                const percentage = ((score - 1) / 4) * 100;
+                const levelText = score <= 2 ? "低" : (score <= 3 ? "中" : (score <= 4 ? "较高" : "极高"));
+                const levelColor = score <= 2 ? "text-low" : (score <= 3 ? "text-medium" : (score <= 4 ? "text-high/80" : "text-high"));
+                
+                return `
+                    <div class="bg-white p-3 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-medium text-partner">${dimensionData.name}</h5>
+                            <span class="text-xs font-medium ${levelColor}">${score}分 (${levelText})</span>
+                        </div>
+                        <div class="progress-bar mb-2">
+                            <div class="progress-fill partner" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-600">${dimensionData.description}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 绘制双视角图表
+        function drawCharts() {
+            // 自身风险图表
+            const selfCtx = document.getElementById('self-risk-chart').getContext('2d');
+            const selfDimensions = dimensions.self;
+            const selfResults = assessmentResults.self;
+            
+            const selfLabels = Object.keys(selfDimensions).map(key => selfDimensions[key].name);
+            const selfScores = Object.keys(selfDimensions).map(key => parseFloat(selfResults.dimensionAverages[key]));
+            
+            // 销毁已有图表
+            if (window.selfChart) window.selfChart.destroy();
+            
+            window.selfChart = new Chart(selfCtx, {
+                type: 'radar',
+                data: {
+                    labels: selfLabels,
+                    datasets: [{
+                        label: '你的风险得分',
+                        data: selfScores,
+                        backgroundColor: 'rgba(236, 72, 153, 0.2)',
+                        borderColor: 'rgba(236, 72, 153, 1)',
+                        pointBackgroundColor: 'rgba(236, 72, 153, 1)',
+                        pointBorderColor: '#fff',
+                        borderWidth: 2
+                    }, {
+                        label: '风险警戒线 (3分)',
+                        data: Array(5).fill(3),
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgba(245, 158, 11, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            suggestedMin: 1,
+                            suggestedMax: 5,
+                            ticks: { stepSize: 1, backdropColor: 'transparent' },
+                            pointLabels: { font: { size: 9 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${selfLabels[context.dataIndex]}: ${context.raw}分`
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 对象风险图表
+            const partnerCtx = document.getElementById('partner-risk-chart').getContext('2d');
+            const partnerDimensions = dimensions.partner;
+            const partnerResults = assessmentResults.partner;
+            
+            const partnerLabels = Object.keys(partnerDimensions).map(key => partnerDimensions[key].name);
+            const partnerScores = Object.keys(partnerDimensions).map(key => parseFloat(partnerResults.dimensionAverages[key]));
+            
+            // 销毁已有图表
+            if (window.partnerChart) window.partnerChart.destroy();
+            
+            window.partnerChart = new Chart(partnerCtx, {
+                type: 'radar',
+                data: {
+                    labels: partnerLabels,
+                    datasets: [{
+                        label: '测试对象风险得分',
+                        data: partnerScores,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                        pointBorderColor: '#fff',
+                        borderWidth: 2
+                    }, {
+                        label: '风险警戒线 (3分)',
+                        data: Array(5).fill(3),
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgba(245, 158, 11, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            suggestedMin: 1,
+                            suggestedMax: 5,
+                            ticks: { stepSize: 1, backdropColor: 'transparent' },
+                            pointLabels: { font: { size: 9 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${partnerLabels[context.dataIndex]}: ${context.raw}分`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
